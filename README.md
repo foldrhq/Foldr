@@ -1,13 +1,17 @@
 <div align="center">
 
+<p align="center">
+  <img src="assets/foldr-readme-wordmark.png" alt="FOLDR Wordmark" width="520">
+</p>
+
 # FOLDR
 
-[![PyPI Version](https://img.shields.io/pypi/v/foldr?cacheSeconds=300)](https://pypi.org/project/foldr/)
-[![PyPI Downloads](https://static.pepy.tech/personalized-badge/foldr?period=total&units=INTERNATIONAL_SYSTEM&left_color=BLACK&right_color=GREEN&left_text=downloads)](https://pepy.tech/projects/foldr)
-[![Documentation](https://img.shields.io/badge/docs-online-blue?logo=gitbook)](https://docs.qasimio.me/docs/foldr/start-here)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-blue)](#)
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/foldrhq/Foldr)
-[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![PyPI Version](https://img.shields.io/pypi/v/foldr?style=flat-square&logo=pypi&logoColor=white&color=3775A9)](https://pypi.org/project/foldr/)
+[![PyPI Downloads](https://img.shields.io/pepy/dt/foldr?style=flat-square&logo=python&logoColor=white&color=2E8B57)](https://pepy.tech/projects/foldr)
+[![Documentation](https://img.shields.io/badge/Documentation-Online-2563EB?style=flat-square&logo=gitbook&logoColor=white)](https://docs.qasimio.me/docs/foldr/start-here)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-64748B?style=flat-square&logo=linux&logoColor=white)](https://github.com/foldrhq/Foldr)
+[![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-7048E8?style=flat-square&logo=readthedocs&logoColor=white)](https://deepwiki.com/foldrhq/Foldr)
+[![License](https://img.shields.io/badge/License-MIT-16A34A?style=flat-square&logo=opensourceinitiative&logoColor=white)](LICENSE)
 
 
 **You will never Organize your files manually.**
