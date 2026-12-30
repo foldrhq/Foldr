@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- Sorting now reports locked files and continues with the remaining files.
+  Successfully moved files can still be undone.
+
 ## [2.1.0] — 2026
 
 ### Fixed
