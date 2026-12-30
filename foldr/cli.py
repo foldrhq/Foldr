@@ -739,6 +739,11 @@ def cmd_organize(target: Path, args: argparse.Namespace, template: dict|None) ->
         getattr(result,"ignored_files",0), elapsed, dry=False,
     )
 
+    if result.errors:
+        for error in result.errors:
+            _err(error)
+        sys.exit(1)
+
     scan = scan_empty_dirs(target)
     if scan.found and not _QUIET:
         n_empty = len(scan.found)

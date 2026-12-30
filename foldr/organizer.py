@@ -17,6 +17,7 @@ Design rules
 """
 from __future__ import annotations
 
+import errno
 import fnmatch
 import shutil
 import uuid
@@ -59,6 +60,7 @@ class OrganizeResult:
     follow_symlinks: bool = False
     ignored_files: int = 0
     ignored_dirs: int = 0
+    errors: list[str] = field(default_factory=list)
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -139,8 +141,8 @@ def _move_file(
     result: OrganizeResult,
     created_dirs_set: set[Path],
     rel_prefix: str = "",
-) -> None:
-    """Move source → destination, resolving name conflicts. Records the op and tracked created dirs."""
+) -> bool:
+    """Record a preview or a completed move. Return False for a blocked file."""
     target = destination / source.name
 
     if target.exists():
@@ -156,6 +158,23 @@ def _move_file(
         display_name = source.name
 
     label = f"[{rel_prefix}] " if rel_prefix else ""
+    if not dry_run:
+        if not destination.exists():
+            destination.mkdir(parents=True, exist_ok=True)
+            created_dirs_set.add(destination)
+        try:
+            source.rename(target)
+        except OSError as exc:
+            # shutil.move can copy a locked file and then fail to remove the
+            # original. Only fall back to copying for cross-device moves.
+            if exc.errno == errno.EXDEV:
+                shutil.move(str(source), str(target))
+            elif isinstance(exc, PermissionError) or exc.errno == errno.EBUSY:
+                result.errors.append(f"Skipped {label}{source.name}: {exc}")
+                return False
+            else:
+                raise
+
     result.actions.append(f"{label}{source.name} → {destination.name}/{display_name if display_name != source.name else ''}")
 
     record = OperationRecord(
@@ -167,13 +186,7 @@ def _move_file(
         timestamp=datetime.now(timezone.utc).isoformat(),
     )
     result.records.append(record)
-
-    if not dry_run:
-        # Track if FOLDR creates this directory during the operation
-        if not destination.exists():
-            destination.mkdir(parents=True, exist_ok=True)
-            created_dirs_set.add(destination)
-        shutil.move(str(source), str(target))
+    return True
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -241,13 +254,11 @@ def _organize_dir(
             continue
 
         ext = entry.suffix.lower()
-        moved = False
 
         for cat_name, cat in root_categories.items():
             if ext in cat["ext"]:
-                cat["count"] += 1
                 rel_prefix = str(directory.relative_to(root_base)) if directory != root_base else ""
-                _move_file(
+                if _move_file(
                     destination=cat["folder"],
                     source=entry,
                     category=cat_name,
@@ -255,11 +266,10 @@ def _organize_dir(
                     result=result,
                     created_dirs_set=created_dirs_set,
                     rel_prefix=rel_prefix,
-                )
-                moved = True
+                ):
+                    cat["count"] += 1
                 break
-
-        if not moved:
+        else:
             result.other_files += 1
 
 
