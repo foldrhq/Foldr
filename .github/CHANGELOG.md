@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- Continue sorting after a locked file is skipped and keep only successful moves in undo history.
+
 ## [2.1.0] — 2026
 
 ### Fixed

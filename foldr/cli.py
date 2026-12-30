@@ -712,6 +712,9 @@ def cmd_organize(target: Path, args: argparse.Namespace, template: dict|None) ->
     elapsed = time.monotonic()-t_exec
     moved_n = len(result.records)
 
+    for error in result.errors:
+        _err(error)
+
     if not _QUIET:
         print(f"  {pbar(1.0,30)}  {_c(ACCENT+BOLD)}{moved_n}{_c(RESET)} files moved")
 
