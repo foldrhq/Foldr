@@ -252,6 +252,8 @@ def run_watch(
         )
         n = len(result.records)
         logger.info("INITIAL SCAN: %d files organized", n)
+        for error in result.errors:
+            logger.warning("INITIAL SCAN: %s", error)
         if n > 0 and not dry_run:
             save_history(result.records, base, dry_run)
         for r in result.records:

@@ -17,6 +17,7 @@ Design rules
 """
 from __future__ import annotations
 
+import errno
 import fnmatch
 import shutil
 import uuid
@@ -59,6 +60,7 @@ class OrganizeResult:
     follow_symlinks: bool = False
     ignored_files: int = 0
     ignored_dirs: int = 0
+    errors: list[str] = field(default_factory=list)
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -155,6 +157,19 @@ def _move_file(
     else:
         display_name = source.name
 
+    if not dry_run:
+        if not destination.exists():
+            destination.mkdir(parents=True, exist_ok=True)
+            created_dirs_set.add(destination)
+        # shutil.move also falls back to copying on a sharing violation.
+        # That can leave a duplicate when the locked source cannot be removed.
+        try:
+            source.rename(target)
+        except OSError as exc:
+            if exc.errno != errno.EXDEV:
+                raise
+            shutil.move(str(source), str(target))
+
     label = f"[{rel_prefix}] " if rel_prefix else ""
     result.actions.append(f"{label}{source.name} → {destination.name}/{display_name if display_name != source.name else ''}")
 
@@ -167,13 +182,6 @@ def _move_file(
         timestamp=datetime.now(timezone.utc).isoformat(),
     )
     result.records.append(record)
-
-    if not dry_run:
-        # Track if FOLDR creates this directory during the operation
-        if not destination.exists():
-            destination.mkdir(parents=True, exist_ok=True)
-            created_dirs_set.add(destination)
-        shutil.move(str(source), str(target))
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -241,25 +249,26 @@ def _organize_dir(
             continue
 
         ext = entry.suffix.lower()
-        moved = False
 
         for cat_name, cat in root_categories.items():
             if ext in cat["ext"]:
-                cat["count"] += 1
                 rel_prefix = str(directory.relative_to(root_base)) if directory != root_base else ""
-                _move_file(
-                    destination=cat["folder"],
-                    source=entry,
-                    category=cat_name,
-                    dry_run=dry_run,
-                    result=result,
-                    created_dirs_set=created_dirs_set,
-                    rel_prefix=rel_prefix,
-                )
-                moved = True
+                try:
+                    _move_file(
+                        destination=cat["folder"],
+                        source=entry,
+                        category=cat_name,
+                        dry_run=dry_run,
+                        result=result,
+                        created_dirs_set=created_dirs_set,
+                        rel_prefix=rel_prefix,
+                    )
+                except PermissionError as exc:
+                    result.errors.append(f"Skipped {rel}: {exc.strerror or exc}")
+                else:
+                    cat["count"] += 1
                 break
-
-        if not moved:
+        else:
             result.other_files += 1
 
 
